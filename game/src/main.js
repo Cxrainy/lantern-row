@@ -277,7 +277,7 @@ function renderCards() {
     card.innerHTML = `
       <div class="num">SCENE ${index + 1} OF ${SCENES.length}</div>
       <h2>${scene.name}</h2>
-      <div class="hanzi">${scene.hanzi || ''}</div>
+      <div class="tag">${scene.tag || ''}</div>
       <div class="meta"><b>${scene.diffs.length} differences</b> · par <b>${fmtTime(scene.par)}</b> · 3 hint lanterns</div>
       <div class="best">${bestLine}</div>
       <button class="btn gold play" type="button">▶ Play</button>`;
@@ -327,7 +327,7 @@ function startScene(index) {
   els.gameScreen.hidden = false;
   els.pauseOverlay.hidden = true;
   els.winOverlay.hidden = true;
-  els.sceneName.innerHTML = `${state.scene.name}<span class="hz">${state.scene.hanzi || ''}</span>`;
+  els.sceneName.innerHTML = `${state.scene.name}<span class="tag">${state.scene.tag || ''}</span>`;
   setMessage(`<span class="goldTxt">${state.scene.diffs.length} differences</span> hide in ${state.scene.name}. Click either picture!`);
   syncLogicState();
   renderHud();
@@ -791,7 +791,7 @@ function applyShotMode() {
     state.elapsed = 47.2;
     setMessage('<span class="good">Well spotted!</span> +140 Combo ×3! — <span class="goldTxt">4 left</span>.');
   } else if (shotMode === 'late') {
-    startScene(Math.min(2, SCENES.length - 1));
+    startScene(Math.min(5, SCENES.length - 1)); // Moon Gate Court, the finale
     presetFound(2);
     state.score -= 25; // one earlier mistake, for a believable HUD
     state.mistakes = 1;

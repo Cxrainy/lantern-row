@@ -1356,7 +1356,7 @@ function paintBanner(ctx, e) {
     ctx.fillStyle = alpha(e.c2 || '#f2c14e', 0.95);
     circ(ctx, x + w / 2, y + h * 0.34, w * 0.20);
     ctx.fill();
-    glyphText(ctx, '灯', x + w / 2, y + h * 0.345, w * 0.30, shade(e.c, -0.25));
+    glyphText(ctx, 'L', x + w / 2, y + h * 0.345, w * 0.30, shade(e.c, -0.25));
   }
   // Fringe.
   ctx.strokeStyle = e.c2 || '#f2c14e';
@@ -1593,7 +1593,7 @@ function paintGate(ctx, e) {
   ctx.lineWidth = 2;
   rr(ctx, x + w * 0.34, y + h * 0.315, w * 0.32, h * 0.085, 3);
   ctx.stroke();
-  glyphText(ctx, e.glyph || '长安', x + w / 2, y + h * 0.36, h * 0.062, '#ffe9b8');
+  glyphText(ctx, e.glyph || 'FAIR', x + w / 2, y + h * 0.36, h * 0.062, '#ffe9b8');
   // Upper beam + double roof.
   ctx.fillStyle = shade(beam, -0.05);
   rr(ctx, x + w * 0.10, y + h * 0.17, w * 0.80, h * 0.07, 3);
