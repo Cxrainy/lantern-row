@@ -1,7 +1,7 @@
 # LANTERN ROW — build spec (frozen 2026-12-15 12:20 CST, after the 12:00 opening)
 
-Title: LANTERN ROW — 8 stalls, 21 differences, 3 hint lanterns, one moonlit night.
-A spot-the-difference game at a moonlit lantern fair （长安灯会）. Original art, names and
+Title: LANTERN ROW — 6 scenes, 42 differences, 3 hint lanterns, one moonlit night.
+A spot-the-difference game at a moonlit lantern fair. Original art, names and
 sounds; pure Canvas 2D, zero dependencies, zero network requests, keyboard + mouse.
 
 ## Kit facts verified from RULES.txt (2026-12-15 12:12 CST)
@@ -28,7 +28,7 @@ sounds; pure Canvas 2D, zero dependencies, zero network requests, keyboard + mou
   mode 600, never printed or committed.
 
 ## Core loop
-Title -> pick a scene (all 3 scenes open from the start, replayable in any order) -> two near-identical
+Title -> pick a scene (all 6 scenes open from the start, replayable in any order) -> two near-identical
 panels side by side -> click/tap or keyboard-crosshair + Space on a difference in either
 panel -> gold ring marker appears on BOTH panels, remaining counter drops, combo grows.
 Wrong click: red ripple, -25 points, combo resets, small time penalty shown. H / hint
@@ -39,17 +39,20 @@ score in localStorage, Next scene / Replay / Title.
 Scoring: +100 per find, +20 x combo step (combo = consecutive finds), -25 mistake,
 hint -40, finish bonus = max(0, par - seconds) x 2. Timer counts up; par per scene.
 
-## Scenes and difference budget (21 total)
-1. Lantern Row （灯市长街） — 7 differences, par 120s. Market street, 8 stalls.
-2. River of Lights （河灯桥） — 7 differences, par 150s. Bridge, boats, river lanterns.
-3. Temple Garden （寺院庭院） — 7 differences, par 180s. Pagoda, pines, stone lanterns.
+## Scenes and difference budget (42 total)
+1. Lantern Row — 7 differences, par 120s. Market street, 8 stalls.
+2. River of Lights — 7 differences, par 150s. Bridge, boats, river lanterns.
+3. Temple Garden — 7 differences, par 180s. Pagoda, pines, stone lanterns.
+4. Kite Hill Fair — 7 differences, par 195s. Kites over the fairground.
+5. Harbor of Boats — 7 differences, par 220s. Lanterns on the water.
+6. Moon Gate Court — 7 differences, par 245s. The last courtyard.
 Difference kinds: remove, add, recolor, move, resize, relabel (sign glyph).
 Difficulty rises by smaller targets and subtler recolors, never by unfair pixel hunts:
 every hit radius >= 26 panel units (panel space 1000x625).
 
 ## Interface contract (frozen; only the coordinator changes it)
 Panel space: x 0..1000, y 0..625. A scene is data:
-  Scene = { id, name, hanzi, par, sky:[top,bottom], elements:[Element], diffs:[Diff] }
+  Scene = { id, name, tag, par, sky:[top,bottom], elements:[Element], diffs:[Diff] }
   Element = { id, kind, x, y, w, h, c (main color), c2?, glyph?, flip? }
     kind in: moon, star, cloud, roof, wall, stall, awning, lantern, sign, crate, jar,
              table, cat, bird, boat, bridge, tree, pine, pagoda, stone, lamp, person,
@@ -70,7 +73,7 @@ Shot modes (deterministic, for screenshots): ?shot=play (scene 1, 3 found, 4 rem
   Shots freeze ambient animation at a fixed t and hide the cursor.
 
 ## File ownership (one writer per file)
-- game/src/scenes.js   scene + difference data (all 3 scenes)
+- game/src/scenes.js   scene + difference data (all 6 scenes)
 - game/src/render.js   Canvas painter for every element kind + panel frame
 - game/src/logic.js    pure logic (diffs, hit test, scoring, stars)
 - game/src/main.js     UI/HUD/state machine/input/audio/shot modes (integrator)
@@ -82,7 +85,7 @@ Shot modes (deterministic, for screenshots): ?shot=play (scene 1, 3 found, 4 rem
 ## Screenshot spec (1280x800, judged first)
 1-play.jpg (cover): scene 1 mid-game, 3 gold rings on both panels, several unfound,
   big "4 LEFT" counter, score/timer/hint lanterns readable at thumbnail size.
-2-title.jpg: title art, scene cards, how-to line. 3-late.jpg: scene 3 in play.
+2-title.jpg: title art, six scene cards, how-to line. 3-late.jpg: scene 6 in play.
 4-win.jpg: scene 2 settlement with stars and score. Large type, high contrast, no tiny text.
 
 ## Non-goals / cut order
@@ -94,3 +97,33 @@ hints, pause, keyboard play, settlement, screenshot quality.
 node --test green; headless smoke: load, click a known difference, counter drops,
 win path reachable, zero console errors; 4 screenshots meet size/dims; bundle + check
 pass; commit tagged; ledger entry (time/SHA/check/submission).
+
+## SPEC v2 Addendum (claude-haiku-5-5, OpenCode Go; pars aligned by coordinator)
+
+Changes from v1:
+
+- Scene count raised from 3 to 6: Lantern Row, River of Lights, Temple
+  Garden, Kite Hill Fair, Harbor of Boats, Moon Gate Court.
+- Par times: 2:00, 2:30, 3:00, 3:15, 3:40, 4:05 — strictly rising with
+  difficulty. Differences: 7 per scene, 42 total. Hint lanterns: 3 per scene.
+- All in-scene signage and UI labels use English capital letters. No CJK
+  characters anywhere in the project.
+- Title screen shows a 3x2 grid of six scene cards, each with name, tag,
+  par, and best score.
+
+Screenshot plan:
+
+- Cover: Scene 1 (Lantern Row), mid-game, 3 found and 4 left.
+- Title: six-card grid.
+- Late game: Scene 6 (Moon Gate Court), combo meter active.
+- Win: Scene 2 (River of Lights), settlement with stars and score.
+
+Acceptance gate (all must pass before submission):
+
+1. All six scenes load and play to completion with 7 differences each.
+2. Keyboard controls work: arrows, Space, H, P, M, R.
+3. Scoring matches spec: wrong click -25, hint -40, combo applied.
+4. Best scores persist across reload via localStorage.
+5. No external dependencies; runs from a single page on Canvas 2D.
+6. Signage text is fully English in every scene.
+7. Screenshot plan images captured and matched to the listed scenes.

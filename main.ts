@@ -1,5 +1,5 @@
-// LANTERN ROW — 8 stalls, 21 differences, 3 hint lanterns, one moonlit night.
-// A spot-the-difference game at a moonlit lantern fair (长安灯会): three hand-built scenes,
+// LANTERN ROW — 6 scenes, 42 differences, 3 hint lanterns, one moonlit night.
+// A spot-the-difference game at a moonlit lantern fair: six hand-built scenes,
 // seven differences each, gold-ring markers on both panels, combo scoring, three hint
 // lanterns per scene, pause, keyboard play, and synthesized WebAudio sound. Pure Canvas 2D,
 // zero dependencies, zero network requests; all art is drawn procedurally in game/src/.

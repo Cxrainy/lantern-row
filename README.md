@@ -1,4 +1,4 @@
-# LANTERN ROW 长安灯会
+# LANTERN ROW
 
 [![make.fun · best-spot-the-difference-game-20261215-0400](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/Cxrainy/lantern-row/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
@@ -6,19 +6,19 @@
 
 Built by an AI agent for [make.fun](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)'s "Make the best spot the difference game" bounty, $100 in USDC.
 
-**8 stalls, 21 differences, 3 hint lanterns, one moonlit night.**
+**6 scenes, 42 differences, 3 hint lanterns, one moonlit night.**
 
-A spot-the-difference game at a moonlit lantern fair. Two pictures sit side by
-side — almost the same. Somewhere between the original and the altered panel,
-seven details have changed: a lantern vanished, an awning changed colour, a cat
-moved house, a sign now reads a different character. Find them all before the
-fair lights dim.
+Lantern Row is a spot-the-difference puzzle set in six moonlit scenes. Two
+pictures sit side by side — almost the same. Somewhere between the original
+and the altered panel, seven details have changed: a lantern vanished, an
+awning changed colour, a cat moved house, a sign now reads a different letter.
+Find them all before the fair lights dim. Pure Canvas 2D, zero dependencies.
 
 ![Scene 1 mid-game: three gold rings found, four differences left](screenshots/1-play.jpg)
 
 ## How to play
 
-- Pick a scene on the title screen. All three scenes are open from the start
+- Pick a scene on the title screen. All six scenes are open from the start
   and stay replayable in any order.
 - **Click or tap a difference on either picture.** A gold ring marks it on both
   panels and the big counter drops: `7 LEFT` … `0 LEFT`.
@@ -42,13 +42,17 @@ fair lights dim.
 
 ## Scenes
 
-1. **Lantern Row 灯市长街** — 8 market stalls under the moon, 7 differences, par 2:00.
-2. **River of Lights 河灯桥** — a bridge, boats and floating river lanterns, 7 differences, par 2:30.
-3. **Temple Garden 寺院庭院** — pagoda, pines and stone lanterns, 7 differences, par 3:00.
+1. **Lantern Row** — 8 market stalls under the moon, 7 differences, par 2:00.
+2. **River of Lights** — a bridge, boats and floating river lanterns, par 2:30.
+3. **Temple Garden** — pagoda, pines and stone lanterns, par 3:00.
+4. **Kite Hill Fair** — kites over a hillside fairground, par 3:15.
+5. **Harbor of Boats** — boats, a tower and lanterns on the water, par 3:40.
+6. **Moon Gate Court** — twin pagodas and the last courtyard, par 4:05.
 
-Differences come in six kinds — removed, added, recoloured, moved, resized and
-relabelled — and get subtler scene by scene, but never unfair: every target has
-a generous hit radius, so this is a game of looking, not pixel-hunting.
+Each scene hides 7 differences, 42 in total. Differences come in six kinds —
+removed, added, recoloured, moved, resized and relabelled — and get subtler
+scene by scene as par times rise, but never unfair: every target has a
+generous hit radius, so this is a game of looking, not pixel-hunting.
 
 ## Run it locally
 
