@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LANTERN ROW — 长安灯会 · Spot the Difference</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='54' rx='34' ry='40' fill='%23d92c1e' stroke='%234d0a06' stroke-width='5'/%3E%3Crect x='38' y='6' width='24' height='10' rx='3' fill='%23f5c451'/%3E%3Crect x='38' y='92' width='24' height='8' rx='3' fill='%23f5c451'/%3E%3Ctext x='50' y='70' font-size='42' font-weight='900' text-anchor='middle' fill='%23ffe9ad'%3E%E7%81%AF%3C/text%3E%3C/svg%3E">
+<title>LANTERN ROW — Spot the Difference</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='54' rx='34' ry='40' fill='%23d92c1e' stroke='%234d0a06' stroke-width='5'/%3E%3Crect x='38' y='6' width='24' height='10' rx='3' fill='%23f5c451'/%3E%3Crect x='38' y='92' width='24' height='8' rx='3' fill='%23f5c451'/%3E%3Ctext x='50' y='70' font-size='42' font-weight='900' text-anchor='middle' fill='%23ffe9ad'%3EL%3C/text%3E%3C/svg%3E">
 <style>
   :root{
     --ink:#0b1026; --ink2:#141b3d; --panel:#1a2150; --line:#3a4380;
@@ -55,26 +55,21 @@
   }
   #titleBody{
     position:absolute; inset:0; display:flex; flex-direction:column;
-    align-items:center; padding:44px 60px 34px; text-align:center;
+    align-items:center; padding:26px 56px 22px; text-align:center;
   }
   .eyebrow{
-    font-size:19px; font-weight:800; letter-spacing:6px; color:var(--gold2);
+    font-size:16px; font-weight:800; letter-spacing:6px; color:var(--gold2);
     text-shadow:0 2px 10px rgba(0,0,0,.8);
   }
   h1.title{
     font-family:Georgia,"Times New Roman","Noto Serif SC",serif;
-    font-size:104px; letter-spacing:6px; line-height:1.02; margin-top:6px;
+    font-size:74px; letter-spacing:6px; line-height:1.02; margin-top:2px;
     color:var(--cream);
     text-shadow:0 4px 0 rgba(120,64,0,.55), 0 10px 34px rgba(0,0,0,.85),
                 0 0 46px rgba(245,196,81,.45);
   }
-  .titleHanzi{
-    font-family:"Noto Serif SC","Songti SC",Georgia,serif;
-    font-size:40px; letter-spacing:22px; text-indent:22px; color:var(--gold);
-    margin-top:2px; text-shadow:0 3px 14px rgba(0,0,0,.9);
-  }
   .subtitle{
-    margin-top:14px; font-size:27px; font-weight:700; color:#ffffff;
+    margin-top:10px; font-size:21px; font-weight:700; color:#ffffff;
     text-shadow:0 2px 12px rgba(0,0,0,.9);
     background:rgba(6,8,26,.62); border:1px solid rgba(245,196,81,.4);
     border-radius:999px; padding:9px 28px;
@@ -82,30 +77,31 @@
   }
   .subtitle b{color:var(--gold2);}
   #sceneCards{
-    margin-top:auto; display:flex; gap:22px; width:100%; justify-content:center;
+    margin-top:auto; display:grid; grid-template-columns:repeat(3,368px);
+    gap:14px 20px; width:100%; justify-content:center;
   }
   .card{
-    width:368px; text-align:left; border-radius:18px; padding:20px 22px 18px;
+    width:368px; text-align:left; border-radius:16px; padding:13px 18px 14px;
     background:linear-gradient(180deg, rgba(26,33,80,.94), rgba(13,18,48,.96));
     border:2px solid rgba(245,196,81,.55);
     box-shadow:0 16px 40px rgba(0,0,0,.55);
   }
-  .card .num{font-size:15px; font-weight:800; letter-spacing:3px; color:var(--muted);}
-  .card h2{font-size:31px; line-height:1.12; margin-top:4px; color:#fff;}
-  .card .hanzi{
-    font-family:"Noto Serif SC","Songti SC",serif; font-size:23px;
-    color:var(--gold); letter-spacing:6px; margin-top:2px;
+  .card .num{font-size:13px; font-weight:800; letter-spacing:3px; color:var(--muted);}
+  .card h2{font-size:25px; line-height:1.12; margin-top:2px; color:#fff;}
+  .card .tag{
+    font-size:15px; font-weight:700; color:var(--gold);
+    letter-spacing:1px; margin-top:1px;
   }
-  .card .meta{font-size:19px; color:var(--muted); margin-top:10px; line-height:1.45;}
+  .card .meta{font-size:16px; color:var(--muted); margin-top:5px; line-height:1.35;}
   .card .meta b{color:var(--cream);}
-  .card .best{font-size:19px; color:var(--gold2); min-height:27px; margin-top:2px;}
-  .card .play{width:100%; margin-top:12px; font-size:24px; padding:14px 18px; border-radius:14px;}
+  .card .best{font-size:16px; color:var(--gold2); min-height:22px; margin-top:1px;}
+  .card .play{width:100%; margin-top:8px; font-size:19px; padding:9px 16px; border-radius:12px;}
   .howto{
-    margin-top:20px; font-size:22px; font-weight:600; color:#fff;
+    margin-top:14px; font-size:20px; font-weight:600; color:#fff;
     text-shadow:0 2px 10px rgba(0,0,0,.9);
   }
   .howto b{color:var(--gold2);}
-  .keys{margin-top:6px; font-size:17px; color:var(--muted); text-shadow:0 2px 8px rgba(0,0,0,.9);}
+  .keys{margin-top:4px; font-size:16px; color:var(--muted); text-shadow:0 2px 8px rgba(0,0,0,.9);}
 
   /* game screen */
   #gameScreen{position:absolute; inset:0; display:flex; flex-direction:column; padding:16px 20px 14px;}
@@ -114,14 +110,10 @@
     font-family:Georgia,"Times New Roman",serif; font-size:34px; font-weight:800;
     letter-spacing:3px; color:var(--cream); white-space:nowrap;
   }
-  .brand .hz{
-    font-family:"Noto Serif SC","Songti SC",serif; font-size:24px;
-    letter-spacing:6px; color:var(--gold); margin-left:10px;
-  }
   .sceneName{flex:1; text-align:center; font-size:27px; font-weight:800; color:#fff;}
-  .sceneName .hz{
-    font-family:"Noto Serif SC","Songti SC",serif; color:var(--gold);
-    letter-spacing:4px; margin-left:10px; font-size:24px;
+  .sceneName .tag{
+    color:var(--gold); letter-spacing:1px; margin-left:10px; font-size:17px;
+    font-weight:700; text-transform:uppercase;
   }
   .headBtns{display:flex; gap:10px;}
 
@@ -172,7 +164,7 @@
     width:10px; height:4px; background:#4d0a06; border-radius:2px;
   }
   .hlantern::after{
-    content:"灯"; font-size:13px; font-weight:900; line-height:1; color:#ffe9ad;
+    content:"L"; font-size:13px; font-weight:900; line-height:1; color:#ffe9ad;
     text-shadow:0 1px 2px rgba(77,10,6,.9);
   }
   .hlantern.spent{background:rgba(58,36,3,.22); box-shadow:none; border-color:rgba(58,36,3,.45);}
@@ -185,7 +177,7 @@
     height:32px; display:flex; align-items:center; justify-content:center; gap:12px;
     font-size:19px; font-weight:800; letter-spacing:4px; color:var(--muted);
   }
-  figcaption .hz{font-family:"Noto Serif SC","Songti SC",serif; letter-spacing:5px; color:var(--gold);}
+  figcaption .tag{letter-spacing:2px; color:var(--gold); font-size:15px;}
   .canvasWrap{
     width:610px; height:381px; border-radius:14px; overflow:hidden;
     border:3px solid rgba(245,196,81,.65);
@@ -274,10 +266,9 @@
       <canvas id="titleArt" width="1000" height="625" role="img" aria-label="Lantern fair artwork behind the title"></canvas>
       <div id="titleShade"></div>
       <div id="titleBody">
-        <div class="eyebrow">SPOT THE DIFFERENCE · 找不同</div>
+        <div class="eyebrow">SPOT THE DIFFERENCE</div>
         <h1 class="title">LANTERN ROW</h1>
-        <div class="titleHanzi">长安灯会</div>
-        <div class="subtitle"><b>8 stalls</b>, <b>21 differences</b>, <b>3 hint lanterns</b>, one moonlit night</div>
+        <div class="subtitle"><b>6 scenes</b>, <b>42 differences</b>, <b>3 hint lanterns</b>, one moonlit night</div>
         <div id="sceneCards"></div>
         <div class="howto">Two pictures, almost the same. <b>Click every difference</b> — on either side.</div>
         <div class="keys">Mouse / touch · Arrow keys + Space · H hint · P pause · M mute · R restart</div>
@@ -286,8 +277,8 @@
 
     <section id="gameScreen" hidden>
       <header class="bar">
-        <div class="brand">LANTERN ROW<span class="hz">长安灯会</span></div>
-        <div class="sceneName" id="sceneName">Lantern Row<span class="hz">灯市长街</span></div>
+        <div class="brand">LANTERN ROW</div>
+        <div class="sceneName" id="sceneName">Lantern Row<span class="tag">Eight market stalls</span></div>
         <div class="headBtns">
           <button class="btn" id="muteBtn" aria-label="Toggle sound">♪ Sound</button>
           <button class="btn" id="titleBtn">⌂ Title</button>
@@ -324,11 +315,11 @@
 
       <div id="panels">
         <figure class="panel">
-          <figcaption>ORIGINAL <span class="hz">原图</span></figcaption>
+          <figcaption>ORIGINAL</figcaption>
           <div class="canvasWrap" id="wrap0"><canvas id="panel0" width="1000" height="625" role="img" aria-label="Original picture. Click a difference on either picture."></canvas></div>
         </figure>
         <figure class="panel">
-          <figcaption>ALTERED <span class="hz">找不同</span></figcaption>
+          <figcaption>ALTERED <span class="tag">7 CHANGES HIDE HERE</span></figcaption>
           <div class="canvasWrap" id="wrap1"><canvas id="panel1" width="1000" height="625" role="img" aria-label="Altered picture. Click a difference on either picture."></canvas></div>
         </figure>
       </div>
