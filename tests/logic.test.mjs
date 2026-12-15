@@ -23,13 +23,13 @@ function makeScene() {
   return {
     id: 'test-scene',
     name: 'Test Row',
-    hanzi: '灯市',
+    tag: 'Test stalls',
     par: 120,
     sky: ['#101a3a', '#2a1e4f'],
     elements: [
       { id: 'moon1', kind: 'moon', x: 820, y: 40, w: 90, h: 90, c: '#f5e6b8' },
       { id: 'lantern1', kind: 'lantern', x: 100, y: 200, w: 60, h: 80, c: '#d64541', c2: '#8e2323' },
-      { id: 'sign1', kind: 'sign', x: 300, y: 180, w: 80, h: 50, c: '#3a2a1a', glyph: '茶' },
+      { id: 'sign1', kind: 'sign', x: 300, y: 180, w: 80, h: 50, c: '#3a2a1a', glyph: 'T' },
       { id: 'crate1', kind: 'crate', x: 500, y: 420, w: 70, h: 70, c: '#8a6238' },
       { id: 'cat1', kind: 'cat', x: 650, y: 460, w: 60, h: 40, c: '#222222' },
       { id: 'jar1', kind: 'jar', x: 200, y: 430, w: 50, h: 60, c: '#4a6b8a' },
@@ -45,7 +45,7 @@ function makeScene() {
       { id: 'd-recolor', el: 'lantern1', op: 'recolor', c: '#ffd166', c2: '#ff8c42', hit: { x: 130, y: 240, r: 45 } },
       { id: 'd-move', el: 'cat1', op: 'move', dx: 40, dy: -10, hit: { x: 700, y: 470, r: 40 } },
       { id: 'd-resize', el: 'moon1', op: 'resize', s: 1.5, hit: { x: 865, y: 85, r: 60 } },
-      { id: 'd-relabel', el: 'sign1', op: 'relabel', glyph: '酒', hit: { x: 340, y: 205, r: 40 } },
+      { id: 'd-relabel', el: 'sign1', op: 'relabel', glyph: 'W', hit: { x: 340, y: 205, r: 40 } },
       { id: 'd-shift', el: 'crate1', op: 'move', dx: -30, dy: 0, hit: { x: 505, y: 455, r: 45 } },
     ],
   };
@@ -67,7 +67,7 @@ test('alteredElements applies every op', () => {
   assert.equal(byId(out, 'moon1').h, 135, 'resize scales h');
   assert.equal(byId(out, 'moon1').x, 797.5, 'resize keeps the element centered');
   assert.equal(byId(out, 'moon1').y, 17.5, 'resize keeps the element centered');
-  assert.equal(byId(out, 'sign1').glyph, '酒', 'relabel swaps the glyph');
+  assert.equal(byId(out, 'sign1').glyph, 'W', 'relabel swaps the glyph');
   assert.equal(byId(out, 'crate1').x, 470, 'second move applies too');
   assert.equal(out.length, 7, 'one removed, one added: length unchanged');
 });
@@ -299,5 +299,62 @@ test('real scenes are valid with 7 diffs each', async (t) => {
   for (const scene of scenes) {
     assert.equal(scene.diffs.length, 7, `${scene.id} has 7 diffs`);
     assert.deepEqual(validateScene(scene), [], `${scene.id} validates clean`);
+  }
+});
+
+// ---------- v2 catalogue (kimi-k3.1-pro, OpenCode Go) ----------
+import { SCENES } from '../game/src/scenes.js';
+
+test("scene catalogue is complete, valid, and ordered", () => {
+  assert.equal(SCENES.length, 6);
+  assert.equal(SCENES.reduce((n, s) => n + s.diffs.length, 0), 42);
+  assert.equal(new Set(SCENES.map(s => s.id)).size, SCENES.length);
+  for (const s of SCENES) assert.deepEqual(validateScene(s), [], s.id);
+  for (let i = 1; i < SCENES.length; i++) {
+    assert.ok(SCENES[i].par > SCENES[i - 1].par, "par must strictly increase");
+  }
+});
+
+test("scene text, glyphs, and hit areas are valid", () => {
+  const cjk = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+  for (const s of SCENES) {
+    assert.doesNotMatch(s.name, cjk, s.id);
+    assert.doesNotMatch(s.tag, cjk, s.id);
+    for (const e of s.elements) {
+      if (e.glyph !== undefined) {
+        assert.match(e.glyph, /^[A-Z]$/, `${s.id}/${e.id}`);
+      }
+    }
+    for (const d of s.diffs) {
+      if (d.op === "relabel") {
+        assert.match(d.glyph, /^[A-Z]$/, `${s.id}/${d.id}`);
+      }
+      const { x, y, r } = d.hit;
+      assert.ok(r >= 26, `${s.id}/${d.id} radius`);
+      assert.ok(x >= 0 && x <= 1000 && y >= 0 && y <= 625,
+        `${s.id}/${d.id} bounds`);
+    }
+  }
+});
+
+test("altered element counts match add and remove operations", () => {
+  for (const s of SCENES) {
+    const delta = s.diffs.reduce((n, d) =>
+      n + (d.op === "add" ? 1 : d.op === "remove" ? -1 : 0), 0);
+    assert.equal(alteredElements(s).length, s.elements.length + delta, s.id);
+  }
+});
+
+test("every diff centre hits a containing diff circle when none are found", () => {
+  for (const s of SCENES) {
+    for (const d of s.diffs) {
+      const p = d.hit;
+      const id = hitTest(s, new Set(), p.x, p.y);
+      const result = s.diffs.find(candidate => candidate.id === id);
+      assert.ok(result, `${s.id}/${d.id} returned ${id}`);
+      const h = result.hit;
+      assert.ok((p.x - h.x) ** 2 + (p.y - h.y) ** 2 <= h.r ** 2,
+        `${s.id}/${d.id} returned a non-containing circle`);
+    }
   }
 });
