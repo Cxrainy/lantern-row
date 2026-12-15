@@ -1,0 +1,96 @@
+# LANTERN ROW — build spec (frozen 2026-12-15 12:20 CST, after the 12:00 opening)
+
+Title: LANTERN ROW — 8 stalls, 21 differences, 3 hint lanterns, one moonlit night.
+A spot-the-difference game at a moonlit lantern fair （长安灯会）. Original art, names and
+sounds; pure Canvas 2D, zero dependencies, zero network requests, keyboard + mouse.
+
+## Kit facts verified from RULES.txt (2026-12-15 12:12 CST)
+- No entry fee mentioned anywhere in RULES.txt or on the bounty page.
+- Quota: at most 10 submissions per UTC day, 20 total; rejected ones count.
+  Plan: 4 submissions aligned to blind rounds (17:15 / 23:15 / 05:30 / 11:00 CST) + emergency.
+- Earlier entry can be picked as final: `node cli/makefun.mjs final <slug> <submission_id>`,
+  `--clear` undoes the pick. Latest counts otherwise.
+- No local grading: scorer is server-side only ("Grade locally: scorer stays on the server").
+  Local gate = `node cli/makefun.mjs check --kit . --repo <repo> --transcripts <bundle>`.
+- Screenshots: 3-4 PNG/JPEG, each <=256 KiB, long side <=1280, short side >=480.
+  Ours: 1280x800 JPEG, target <200 KiB. First by name is the cover.
+- Transcript gate: sessions must start at/after 2026-12-15T04:00:00Z; >=30% authored lines,
+  <=40% unwritten; Muse app sessions need usage rows via bundle --muse-usage;
+  a file needs >=2 writes (thinking_revised). Code pasted from an API tool result counts
+  as copied, so game code is authored directly in agent write/edit calls; external models
+  advise and review, they do not supply verbatim code.
+- vendor/makefun-game.ts copied unchanged; main.ts copies game/ + screenshots/ to /output
+  and writes dossier.json via buildDossier. LICENSE (OSI) at root.
+- GitHub repo public, created after opening; owner Cxrainy is the linked GitHub login,
+  so no .makefun/owner.json claim file is required (add one anyway once wallet exists
+  if check asks).
+- login connects a local Solana keypair to @cxrainys (approval link); private key file
+  mode 600, never printed or committed.
+
+## Core loop
+Title -> pick a scene (all 3 scenes open from the start, replayable in any order) -> two near-identical
+panels side by side -> click/tap or keyboard-crosshair + Space on a difference in either
+panel -> gold ring marker appears on BOTH panels, remaining counter drops, combo grows.
+Wrong click: red ripple, -25 points, combo resets, small time penalty shown. H / hint
+button spends one of 3 hint lanterns: an unfound difference pulses. P pauses (panels
+covered). Find all -> settlement: time, mistakes, hints used, score, 1-3 stars, best
+score in localStorage, Next scene / Replay / Title.
+
+Scoring: +100 per find, +20 x combo step (combo = consecutive finds), -25 mistake,
+hint -40, finish bonus = max(0, par - seconds) x 2. Timer counts up; par per scene.
+
+## Scenes and difference budget (21 total)
+1. Lantern Row （灯市长街） — 7 differences, par 120s. Market street, 8 stalls.
+2. River of Lights （河灯桥） — 7 differences, par 150s. Bridge, boats, river lanterns.
+3. Temple Garden （寺院庭院） — 7 differences, par 180s. Pagoda, pines, stone lanterns.
+Difference kinds: remove, add, recolor, move, resize, relabel (sign glyph).
+Difficulty rises by smaller targets and subtler recolors, never by unfair pixel hunts:
+every hit radius >= 26 panel units (panel space 1000x625).
+
+## Interface contract (frozen; only the coordinator changes it)
+Panel space: x 0..1000, y 0..625. A scene is data:
+  Scene = { id, name, hanzi, par, sky:[top,bottom], elements:[Element], diffs:[Diff] }
+  Element = { id, kind, x, y, w, h, c (main color), c2?, glyph?, flip? }
+    kind in: moon, star, cloud, roof, wall, stall, awning, lantern, sign, crate, jar,
+             table, cat, bird, boat, bridge, tree, pine, pagoda, stone, lamp, person,
+             banner, window, reflection, hill, tower, gate, drum, umbrella, kite
+  Diff = { id, el (element id), op, ... } op in remove|add|recolor|move|resize|relabel;
+    add carries a full Element; recolor carries c/c2; move carries dx,dy;
+    resize carries s (scale); relabel carries glyph.
+    Every diff also carries hit:{x,y,r} in panel space (center + radius).
+Renderer: drawPanel(ctx, scene, side) where side 0 = original, 1 = altered
+  (diffs applied). Same code path both sides; deterministic, no Math.random at draw
+  time (seeded by element id), ambient animation only via a t parameter that never
+  moves a difference target.
+Logic (pure, unit-tested): applyDiffs(scene)->elements; hitTest(scene, found, x, y)
+  -> diffId|null; scoreFind/combo/mistake/hint; starsFor(...); remaining(scene, found).
+State machine: title -> play <-> pause -> win -> (next|replay|title); level select on title.
+Shot modes (deterministic, for screenshots): ?shot=play (scene 1, 3 found, 4 remain,
+  cover), ?shot=title, ?shot=late (scene 3, 2 found), ?shot=win (scene 2 settlement).
+  Shots freeze ambient animation at a fixed t and hide the cursor.
+
+## File ownership (one writer per file)
+- game/src/scenes.js   scene + difference data (all 3 scenes)
+- game/src/render.js   Canvas painter for every element kind + panel frame
+- game/src/logic.js    pure logic (diffs, hit test, scoring, stars)
+- game/src/main.js     UI/HUD/state machine/input/audio/shot modes (integrator)
+- game/index.html      shell + CSS
+- tests/logic.test.mjs node --test unit tests for logic + scene validity
+- main.ts, serve.ts, shots.json, README.md  integrator
+- vendor/makefun-game.ts  kit copy, never edited
+
+## Screenshot spec (1280x800, judged first)
+1-play.jpg (cover): scene 1 mid-game, 3 gold rings on both panels, several unfound,
+  big "4 LEFT" counter, score/timer/hint lanterns readable at thumbnail size.
+2-title.jpg: title art, scene cards, how-to line. 3-late.jpg: scene 3 in play.
+4-win.jpg: scene 2 settlement with stars and score. Large type, high contrast, no tiny text.
+
+## Non-goals / cut order
+No accounts, no network, no libraries, no build step. Cut order if behind:
+ambient animation -> extra scene polish -> combo flair. Never cut: markers, counter,
+hints, pause, keyboard play, settlement, screenshot quality.
+
+## Acceptance (G2 before every submission)
+node --test green; headless smoke: load, click a known difference, counter drops,
+win path reachable, zero console errors; 4 screenshots meet size/dims; bundle + check
+pass; commit tagged; ledger entry (time/SHA/check/submission).
