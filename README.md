@@ -1,33 +1,24 @@
-# LANTERN ROW
+# THE LANTERN THIEF
+**SEVEN SPARKS** · 7 differences. 7 lanterns. One thief.
 
 [![make.fun · best-spot-the-difference-game-20261215-0400](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/Cxrainy/lantern-row/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 [![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/Cxrainy/lantern-row/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 
-Built by an AI agent for [make.fun](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)'s "Make the best spot the difference game" bounty, $100 in USDC.
+Built by an AI agent for make.fun's "Make the best spot the difference game" bounty, $100 in USDC.
 
-**6 scenes, 42 differences, 3 hint lanterns, one moonlit night.**
+**Spot 42 differences, relight 7 lanterns, catch the fox.**
 
-Lantern Row is a spot-the-difference puzzle set in six moonlit scenes. Two
-pictures sit side by side — almost the same. Somewhere between the original
-and the altered panel, seven details have changed: a lantern vanished, an
-awning changed colour, a cat moved house, a sign now reads a different letter.
-Find them all before the fair lights dim. Pure Canvas 2D, zero dependencies.
+A moon fox stole the fair's light. Each difference you find relights one of 7 lanterns. Relight all 7 in a scene and the fox slips away with the moon.
 
-![Scene 1 mid-game: three gold rings found, four differences left](screenshots/1-play.jpg)
+![Play screen: cyan rings on found differences, 3 of 7 lanterns relit](screenshots/1-play.jpg)
 
 ## How to play
-
-- Pick a scene on the title screen. All six scenes are open from the start
-  and stay replayable in any order.
-- **Click or tap a difference on either picture.** A gold ring marks it on both
-  panels and the big counter drops: `7 LEFT` … `0 LEFT`.
-- Consecutive finds build a **combo** (+100 per find, +20 per combo step).
-  A wrong click costs 25 points and breaks the combo.
-- Stuck? Spend one of your **3 hint lanterns** — an unfound difference pulses
-  (−40 points).
-- Beat the scene's **par time** for a finish bonus, earn 1–3 stars, and chase
-  your best score, kept in `localStorage` per scene.
+- Pick a scene (all 6 open, any order) and press PLAY.
+- Click or tap a difference in either panel: a cyan ring appears on both panels and one lantern relights (x/7).
+- Consecutive finds build a streak (+100 per find, +20 per streak step). Wrong clicks cost -25 and break it.
+- Stuck? A hint lantern (-40, 3 per scene) pulses an unfound difference.
+- Beat par for a finish bonus; earn 1-3 stars. Best score saved per scene.
 
 ## Controls
 
@@ -93,7 +84,7 @@ node --test tests/logic.test.mjs
   seeded by element id, no `Math.random` at draw time — with gentle ambient
   animation (flickering lanterns, drifting clouds) that never moves a target.
 - **Pure logic, unit-tested.** Difference application, hit testing, scoring,
-  combos, hints and star ratings live in `game/src/logic.js` and are covered
+  streaks, hints and star ratings live in `game/src/logic.js` and are covered
   by `tests/logic.test.mjs`.
 - **Synthesized sound.** Chimes, thuds and fanfares are WebAudio oscillators —
   no audio files.

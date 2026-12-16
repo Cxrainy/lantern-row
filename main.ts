@@ -1,6 +1,6 @@
-// LANTERN ROW — 6 scenes, 42 differences, 3 hint lanterns, one moonlit night.
+// THE LANTERN THIEF — Seven Sparks: 7 differences, 7 lanterns, one thief (6 scenes, 42 differences).
 // A spot-the-difference game at a moonlit lantern fair: six hand-built scenes,
-// seven differences each, gold-ring markers on both panels, combo scoring, three hint
+// seven differences each, cyan-ring markers on both panels, streak scoring, three hint
 // lanterns per scene, pause, keyboard play, and synthesized WebAudio sound. Pure Canvas 2D,
 // zero dependencies, zero network requests; all art is drawn procedurally in game/src/.
 //

@@ -127,3 +127,19 @@ Acceptance gate (all must pass before submission):
 5. No external dependencies; runs from a single page on Canvas 2D.
 6. Signage text is fully English in every scene.
 7. Screenshot plan images captured and matched to the listed scenes.
+
+## SPEC v3 Addendum (The Lantern Thief rebrand)
+- Direction: rebrand to THE LANTERN THIEF / SEVEN SPARKS. Story: moon fox stole the fair's light; each find relights 1 of 7 lanterns; scene clear = all 7 relit, fox escapes with moon. Keep 6 scenes x 7 diffs (42 total), logic and scene data unchanged. English-only copy.
+- Title screen: giant cream moon; orange/plum fox silhouette crossing moon, carrying lantern pole; amber PLAY; 6 compact scene chips (name + par).
+- Play HUD: slim top strip (~64-72px) with 7 lantern lamps (amber lit / dim) showing x/7; compact score/time/streak chips. Say "streak", not combo.
+- Panels enlarged; thin bottom message bar (~56px); reduced padding/captions.
+- Found markers: cyan #24E6FF thick ring + white check badge on BOTH panels. Amber reserved for progress/CTA.
+- Scoring unchanged: +100 per find; +20 per streak step; wrong click -25 and breaks streak; hint lantern -40 pulses unfound diff; finish bonus for beating par; 1-3 stars; best score in localStorage per scene.
+- Win screen: fox+moon motif; "ALL 7 LANTERNS RELIT!"; 7/7; stars; compact stats; Next / Replay / Title buttons.
+- Palette: ink #0B0718, indigo #15123A, plum #4B1D6B, cream #FFE7A3, amber #FFB21A, fox orange #FF6B1A, cyan #24E6FF. Saturation raised; brighter awnings/lanterns; stronger moon glow.
+- Screenshots (1280x800):
+  - Play: scene 1, 3 found with cyan rings, 3/7 lamps lit, streak visible.
+  - Title: fox/moon.
+  - Late: scene 6, 6 found, 6/7 lamps.
+  - Win: ALL 7 LANTERNS RELIT.
+- README badges unchanged (BADGES-UNCHANGED placeholder).
