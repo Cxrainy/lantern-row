@@ -1,23 +1,11 @@
-// LANTERN ROW renderer — pure Canvas 2D painter for one 1000x625 panel.
-//
-// Contract (SPEC.md, frozen): drawPanel(ctx, scene, side, t) draws in panel
-// space; the caller scales/translates ctx. side 0 = original elements,
-// side 1 = the same scene with scene.diffs applied (remove / add / recolor /
-// move / resize / relabel). Both sides run the exact same painters, so the
-// only visible differences are the authored ones. Deterministic: variation
-// comes from hashing element ids, never Math.random; ambient motion comes
-// only from t and stays within +/-2 panel units so hit targets never drift.
-//
-// Art direction: a moonlit lantern fair. Deep indigo sky, warm glowing
-// lanterns with soft halos, layered silhouettes with warm rim light, big
-// readable shapes that survive thumbnail-size screenshots.
+// THE LANTERN THIEF renderer — Canvas 2D painter (1000x625 panel + title backdrop). Deterministic, seeded by id.
 
 export const PANEL_W = 1000;
 export const PANEL_H = 625;
 const TAU = Math.PI * 2;
 const SERIF = '"Songti SC","STSong","SimSun","Noto Serif SC",serif';
 
-// ---------------------------------------------------------------- utilities
+// utilities
 
 /** Stable 32-bit hash of a string id (FNV-1a). */
 function hashStr(s) {
@@ -170,7 +158,7 @@ function glyphText(ctx, glyph, cx, cy, size, color) {
   ctx.fillText(glyph, cx, cy);
 }
 
-// ------------------------------------------------------------------- sky set
+// sky set
 
 function paintSky(ctx, scene, t) {
   const sky = (scene && scene.sky) || ['#141b3d', '#2c2a55'];
@@ -235,7 +223,7 @@ function paintVignette(ctx) {
   ctx.fillRect(0, 0, PANEL_W, PANEL_H);
 }
 
-// ------------------------------------------------------------- element kinds
+// element kinds
 // Every painter receives a normalized element e {id,kind,x,y,w,h,c,c2,glyph}
 // with x,y the top-left corner, plus the ambient time t in seconds.
 
@@ -1813,7 +1801,7 @@ const PAINTERS = {
 
 export const ELEMENT_KINDS = Object.keys(PAINTERS);
 
-// --------------------------------------------------------------- diff engine
+// diff engine
 
 /**
  * Resolve the element list for one side. side 0 returns the authored list;
@@ -1931,7 +1919,7 @@ function drawElement(ctx, raw, t) {
   ctx.restore();
 }
 
-// ---------------------------------------------------------------- public API
+// public API
 
 /**
  * Draw one panel in panel space (1000x625). side: 0 original, 1 altered.
@@ -1962,88 +1950,195 @@ export function drawPanel(ctx, scene, side = 0, t = 0) {
   ctx.restore();
 }
 
-/**
- * Full-bleed title ambience: indigo sky, moon, seeded stars, distant
- * rooftops and soft lantern bokeh. Drawn in raw canvas pixels (w x h).
- */
 export function drawBackdrop(ctx, w, h, t = 0) {
   ctx.save();
-  ctx.fillStyle = gradV(ctx, 0, h, [
-    [0, '#10163a'], [0.55, '#232457'], [0.82, '#3a2c5e'], [1, '#241d45'],
-  ]);
-  ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 160; i++) {
-    const x = seeded('backdrop', i * 3) * w;
-    const y = seeded('backdrop', i * 3 + 1) * h * 0.72;
-    const tw = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 1.6 + i * 1.93));
-    ctx.fillStyle = `rgba(255,244,214,${(0.14 + 0.5 * tw).toFixed(3)})`;
-    circ(ctx, x, y, 0.8 + seeded('backdrop', i * 3 + 2) * 1.9);
+  ctx.scale(w / 1280, h / 800);
+
+  ctx.fillStyle = gradV(ctx, 0, 800, [[0, '#15123A'], [0.55, '#4B1D6B'], [1, '#15123A']]);
+  ctx.fillRect(0, 0, 1280, 800);
+
+  const leftShade = ctx.createLinearGradient(0, 0, 760, 0);
+  leftShade.addColorStop(0, 'rgba(11,7,24,0.92)');
+  leftShade.addColorStop(0.58, 'rgba(11,7,24,0.55)');
+  leftShade.addColorStop(1, 'rgba(11,7,24,0)');
+  ctx.fillStyle = leftShade;
+  ctx.fillRect(0, 0, 1280, 800);
+
+  for (let i = 0; i < 118; i++) {
+    const rightSide = i >= 24;
+    const x = rightSide ? 490 + seeded('title-star-x', i) * 770 : seeded('title-star-left', i) * 465;
+    const y = 28 + seeded('title-star-y', i) * 535;
+    const twinkle = 0.55 + 0.35 * Math.sin(t * 1.15 + i * 2.7);
+    const r = (rightSide ? 0.7 : 0.45) + seeded('title-star-r', i) * (rightSide ? 1.45 : 0.75);
+    ctx.globalAlpha = twinkle * (rightSide ? 0.76 : 0.42);
+    circ(ctx, x, y, r);
+    ctx.fillStyle = rightSide ? '#FFE7A3' : '#C8A9D7';
     ctx.fill();
   }
-  // Moon, upper right.
-  const mx = w * 0.84, my = h * 0.17, mr = Math.min(w, h) * 0.075;
-  glow(ctx, mx, my, mr * 3.4, '#ffe9b8', 0.5);
-  const mg = ctx.createRadialGradient(mx - mr * 0.35, my - mr * 0.35, mr * 0.1, mx, my, mr);
-  mg.addColorStop(0, '#fff8e0');
-  mg.addColorStop(1, '#ecd9a0');
-  ctx.fillStyle = mg;
-  circ(ctx, mx, my, mr);
+  ctx.globalAlpha = 1;
+
+  glow(ctx, 870, 288, 290, '#FFB21A', 0.22);
+  const moon = ctx.createRadialGradient(815, 220, 22, 870, 288, 214);
+  moon.addColorStop(0, '#FFF3C5');
+  moon.addColorStop(0.7, '#FFE7A3');
+  moon.addColorStop(1, '#E7B85E');
+  circ(ctx, 870, 288, 208);
+  ctx.fillStyle = moon;
   ctx.fill();
-  ctx.fillStyle = 'rgba(190,165,110,0.45)';
-  for (let i = 0; i < 4; i++) {
-    circ(ctx, mx + (seeded('moon', i) - 0.5) * mr * 1.1,
-      my + (seeded('moon', i + 5) - 0.5) * mr * 1.1, mr * (0.12 + seeded('moon', i + 9) * 0.1));
+
+  ctx.globalAlpha = 0.16;
+  for (let i = 0; i < 5; i++) {
+    const x = 770 + seeded('moon-crater-x', i) * 220;
+    const y = 165 + seeded('moon-crater-y', i) * 215;
+    ell(ctx, x, y, 10 + seeded('moon-crater-r', i) * 13, 6 + seeded('moon-crater-r2', i) * 9);
+    ctx.fillStyle = '#B98543';
     ctx.fill();
   }
-  // Two layers of rooftop silhouettes with lit windows.
-  const layers = [
-    { base: h * 0.90, color: '#1b1f47', seed: 'roofA', win: 0.35 },
-    { base: h * 1.0, color: '#12142f', seed: 'roofB', win: 0.6 },
-  ];
-  for (const layer of layers) {
-    let x = -w * 0.03;
-    let i = 0;
-    while (x < w * 1.03) {
-      const bw = w * (0.10 + seeded(layer.seed, i) * 0.10);
-      const bh = h * (0.10 + seeded(layer.seed, i + 40) * 0.13);
-      const top = layer.base - bh;
-      ctx.fillStyle = layer.color;
-      ctx.fillRect(x, top + bh * 0.22, bw, bh);
-      roofSlab(ctx, x - bw * 0.06, top, bw * 1.12, bh * 0.30,
-        shade(layer.color, 0.10), layer.color);
-      for (let k = 0; k < 4; k++) {
-        if (seeded(layer.seed, i * 7 + k + 80) > layer.win) continue;
-        const wx = x + bw * (0.16 + seeded(layer.seed, i * 7 + k) * 0.66);
-        const wy = top + bh * (0.38 + seeded(layer.seed, i * 7 + k + 3) * 0.44);
-        glow(ctx, wx, wy, 16, '#ffb45e', 0.4);
-        ctx.fillStyle = 'rgba(255,205,130,0.92)';
-        rr(ctx, wx - 4, wy - 6, 8, 12, 2);
-        ctx.fill();
-      }
-      x += bw * 0.96;
-      i++;
-    }
-  }
-  // Lantern bokeh drifting in the foreground.
-  const bokeh = ['#ffb45e', '#e4572e', '#f2c14e', '#e88ca0'];
-  for (let i = 0; i < 26; i++) {
-    const bx = seeded('bokeh', i * 3) * w;
-    const by = h * (0.30 + seeded('bokeh', i * 3 + 1) * 0.62) +
-      Math.sin(t * 0.7 + i * 1.37) * 5;
-    const br = 9 + seeded('bokeh', i * 3 + 2) * 30;
-    glow(ctx, bx, by, br * 1.7, bokeh[i % bokeh.length], 0.20);
-    ctx.fillStyle = alpha(bokeh[i % bokeh.length], 0.30);
-    ell(ctx, bx, by, br * 0.72, br * 0.85);
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = '#0B0718';
+  ctx.fillRect(0, 680, 1280, 120);
+  poly(ctx, [[0, 710], [105, 650], [220, 710], [220, 800], [0, 800]]);
+  ctx.fillStyle = '#0B0718';
+  ctx.fill();
+  roofSlab(ctx, -18, 646, 250, 69, '#15123A', '#4B1D6B');
+  poly(ctx, [[195, 718], [320, 656], [455, 718], [455, 800], [195, 800]]);
+  ctx.fillStyle = '#0B0718';
+  ctx.fill();
+  roofSlab(ctx, 180, 652, 290, 72, '#15123A', '#4B1D6B');
+  poly(ctx, [[425, 710], [550, 650], [680, 710], [680, 800], [425, 800]]);
+  ctx.fillStyle = '#0B0718';
+  ctx.fill();
+  roofSlab(ctx, 408, 646, 285, 70, '#15123A', '#4B1D6B');
+  poly(ctx, [[650, 718], [790, 654], [930, 718], [930, 800], [650, 800]]);
+  ctx.fillStyle = '#0B0718';
+  ctx.fill();
+  roofSlab(ctx, 632, 650, 310, 73, '#15123A', '#4B1D6B');
+  poly(ctx, [[900, 712], [1045, 644], [1190, 712], [1190, 800], [900, 800]]);
+  ctx.fillStyle = '#0B0718';
+  ctx.fill();
+  roofSlab(ctx, 878, 640, 320, 78, '#15123A', '#4B1D6B');
+  poly(ctx, [[1160, 710], [1240, 666], [1320, 710], [1320, 800], [1160, 800]]);
+  ctx.fillStyle = '#0B0718';
+  ctx.fill();
+  roofSlab(ctx, 1138, 661, 190, 54, '#15123A', '#4B1D6B');
+
+  ctx.fillStyle = '#24133D';
+  ctx.beginPath();
+  ctx.moveTo(668, 405);
+  ctx.bezierCurveTo(610, 374, 590, 322, 623, 302);
+  ctx.bezierCurveTo(681, 307, 697, 354, 735, 378);
+  ctx.bezierCurveTo(770, 359, 817, 350, 866, 362);
+  ctx.bezierCurveTo(905, 370, 934, 385, 970, 383);
+  ctx.lineTo(1001, 374);
+  ctx.lineTo(1021, 389);
+  ctx.lineTo(994, 402);
+  ctx.bezierCurveTo(972, 433, 924, 447, 866, 434);
+  ctx.bezierCurveTo(804, 422, 735, 424, 668, 405);
+  ctx.closePath();
+  ctx.fill();
+
+  poly(ctx, [[623, 302], [660, 331], [668, 365], [640, 384], [615, 395], [638, 360], [638, 332]]);
+  ctx.fillStyle = '#FF6B1A';
+  ctx.fill();
+  poly(ctx, [[640, 309], [658, 331], [657, 356]]);
+  ctx.fillStyle = '#24133D';
+  ctx.fill();
+
+  ctx.fillStyle = '#24133D';
+  ctx.beginPath();
+  ctx.moveTo(692, 402);
+  ctx.bezierCurveTo(650, 388, 630, 365, 622, 342);
+  ctx.bezierCurveTo(667, 356, 693, 380, 727, 393);
+  ctx.closePath();
+  ctx.fill();
+
+  poly(ctx, [[718, 412], [756, 420], [715, 470], [681, 474], [692, 449]]);
+  ctx.fillStyle = '#24133D';
+  ctx.fill();
+  poly(ctx, [[850, 417], [887, 419], [929, 462], [914, 477], [874, 447], [850, 444]]);
+  ctx.fillStyle = '#24133D';
+  ctx.fill();
+  poly(ctx, [[790, 417], [824, 423], [793, 470], [758, 474], [770, 449]]);
+  ctx.fillStyle = '#24133D';
+  ctx.fill();
+  poly(ctx, [[903, 395], [919, 346], [941, 390], [959, 384], [970, 352], [980, 394], [959, 410]]);
+  ctx.fillStyle = '#24133D';
+  ctx.fill();
+  poly(ctx, [[925, 386], [935, 359], [945, 389]]);
+  ctx.fillStyle = '#FF6B1A';
+  ctx.fill();
+  poly(ctx, [[949, 389], [963, 364], [968, 389]]);
+  ctx.fillStyle = '#FF6B1A';
+  ctx.fill();
+
+  ctx.fillStyle = '#FF6B1A';
+  ctx.beginPath();
+  ctx.moveTo(724, 365);
+  ctx.bezierCurveTo(769, 344, 815, 349, 854, 363);
+  ctx.bezierCurveTo(811, 361, 769, 378, 741, 397);
+  ctx.closePath();
+  ctx.fill();
+
+  ell(ctx, 985, 390, 14, 8);
+  ctx.fillStyle = '#FFE7A3';
+  ctx.fill();
+  circ(ctx, 994, 384, 2.5);
+  ctx.fillStyle = '#15123A';
+  ctx.fill();
+
+  line(ctx, 985, 394, 1040, 509, '#3A2048', 8);
+  line(ctx, 985, 394, 1040, 509, '#FFB21A', 3);
+  line(ctx, 1040, 508, 1040, 523, '#FFE7A3', 3);
+  glow(ctx, 1040, 545, 42, '#FFB21A', 0.52);
+  rr(ctx, 1024, 525, 32, 38, 5);
+  ctx.fillStyle = '#FFB21A';
+  ctx.fill();
+  rr(ctx, 1029, 530, 22, 28, 3);
+  ctx.fillStyle = '#FFE7A3';
+  ctx.fill();
+  line(ctx, 1029, 525, 1051, 525, '#4B1D6B', 3);
+  line(ctx, 1030, 564, 1050, 564, '#4B1D6B', 3);
+
+  for (let i = 0; i < 15; i++) {
+    const x = 42 + i * 83 + seeded('window-x', i) * 22;
+    const y = 738 + seeded('window-y', i) * 37;
+    rr(ctx, x, y, 11, 19, 2);
+    ctx.fillStyle = alpha('#FFB21A', 0.65 + seeded('window-light', i) * 0.3);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,243,196,0.5)';
-    circ(ctx, bx, by, br * 0.20);
-    ctx.fill();
+    if (i % 3 === 0) glow(ctx, x + 5, y + 9, 19, '#FFB21A', 0.12);
   }
-  const vg = ctx.createRadialGradient(w / 2, h * 0.44, Math.min(w, h) * 0.42,
-    w / 2, h / 2, Math.max(w, h) * 0.78);
-  vg.addColorStop(0, 'rgba(5,8,28,0)');
-  vg.addColorStop(1, 'rgba(5,8,28,0.42)');
-  ctx.fillStyle = vg;
-  ctx.fillRect(0, 0, w, h);
+
+  const sway = Math.sin(t * 0.55) * 5;
+  ctx.strokeStyle = '#4B1D6B';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(430, 675);
+  ctx.quadraticCurveTo(790, 750 + sway, 1180, 678);
+  ctx.stroke();
+  for (let i = 0; i < 9; i++) {
+    const u = i / 8;
+    const x = 430 + 750 * u;
+    const y = 675 + 75 * 4 * u * (1 - u) + sway * Math.sin(u * Math.PI);
+    glow(ctx, x, y + 9, 22, '#FFB21A', 0.2);
+    circ(ctx, x, y + 9, 5);
+    ctx.fillStyle = '#FFB21A';
+    ctx.fill();
+    line(ctx, x, y - 2, x, y + 4, '#FFE7A3', 2);
+  }
+
+  glow(ctx, 1104, 485, 70, '#FFB21A', 0.12);
+  circ(ctx, 1104, 485, 7);
+  ctx.fillStyle = alpha('#FFE7A3', 0.45);
+  ctx.fill();
+
+  const vignette = ctx.createRadialGradient(650, 360, 250, 650, 400, 900);
+  vignette.addColorStop(0, 'rgba(11,7,24,0)');
+  vignette.addColorStop(1, 'rgba(11,7,24,0.48)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, 1280, 800);
+
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
   ctx.restore();
 }

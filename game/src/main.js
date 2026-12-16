@@ -1,9 +1,6 @@
-// LANTERN ROW — integrator UI: state machine, HUD, input, audio, shot modes.
-// Scenes, painting and pure rules live in scenes.js / render.js / logic.js
-// (frozen contract in SPEC.md). This file only wires them together.
-// Panel space is 1000 x 625 on both canvases; CSS scales them to fit.
+// THE LANTERN THIEF — integrator UI: state machine, HUD, input, audio, shot modes.
 import { SCENES } from './scenes.js';
-import { drawPanel } from './render.js';
+import { drawPanel, drawBackdrop } from './render.js';
 import {
   createGame, hitTest, applyFind, applyMistake, applyHint,
   remaining, isWin, finishBonus, starsFor,
@@ -12,7 +9,7 @@ import {
 const PANEL_W = 1000;
 const PANEL_H = 625;
 const HINTS_PER_SCENE = 3;
-const PRAISE = ['Found it!', 'Sharp eyes!', 'There it is!', 'Well spotted!', 'Lantern lit!'];
+const PRAISE = ['Spark recovered!', 'Fox foiled!', 'Thief thwarted!', 'Light reclaimed!', 'Lantern relit!'];
 
 const params = new URLSearchParams(window.location.search);
 const shotMode = params.get('shot'); // play | title | late | win | null
@@ -23,7 +20,7 @@ const $ = (id) => document.getElementById(id);
 const els = {
   app: $('app'),
   titleScreen: $('titleScreen'), gameScreen: $('gameScreen'),
-  titleArt: $('titleArt'), sceneCards: $('sceneCards'),
+  titleArt: $('titleArt'), sceneCards: $('sceneCards'), playBtn: $('playBtn'),
   sceneName: $('sceneName'),
   remainingCount: $('remainingCount'), lanternDots: $('lanternDots'),
   foundCount: $('foundCount'), progressDots: $('progressDots'),
@@ -44,7 +41,7 @@ const els = {
 const panelCtx = els.panels.map((c) => c.getContext('2d'));
 const titleCtx = els.titleArt.getContext('2d');
 
-// ---------------------------------------------------------------- state
+// state
 const state = {
   mode: 'title', // title | play | pause | win
   sceneIndex: 0,
@@ -74,10 +71,8 @@ const state = {
 let muted = false;
 try { muted = window.localStorage.getItem('lantern-row-muted') === '1'; } catch { muted = false; }
 
-// ------------------------------------------------- defensive logic calls
-// The logic module is written in parallel to the same frozen contract.
-// These wrappers accept the plausible signatures and fall back to the
-// scoring rules in SPEC.md, so the UI can never soft-lock on a mismatch.
+// defensive logic calls
+// Wrappers fall back to SPEC scoring so the UI cannot soft-lock.
 function safeCall(fn, ...args) {
   try { return fn(...args); } catch { return undefined; }
 }
@@ -153,7 +148,7 @@ function logicSaysWin() {
   return typeof b === 'boolean' ? b : null;
 }
 
-// ---------------------------------------------------------------- audio
+// audio
 let audioCtx = null;
 function ensureAudio() {
   if (shotMode) return null;
@@ -212,7 +207,7 @@ const sfx = {
   denied() { tone(220, { dur: 0.16, type: 'square', gain: 0.04, slideTo: 180 }); },
 };
 
-// ------------------------------------------------------------ persistence
+// persistence
 function bestKey(sceneId) { return `lantern-row-best-${sceneId}`; }
 function readBest(sceneId) {
   try {
@@ -227,7 +222,7 @@ function saveBest(sceneId, record) {
   try { window.localStorage.setItem(bestKey(sceneId), JSON.stringify(record)); } catch { /* private mode */ }
 }
 
-// ---------------------------------------------------------------- helpers
+// helpers
 function fmtTime(totalSeconds) {
   const s = Math.max(0, Math.floor(totalSeconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -241,14 +236,14 @@ function fitToWindow() {
 }
 window.addEventListener('resize', fitToWindow);
 
-// ------------------------------------------------------------------- HUD
+// HUD
 function renderHud() {
-  const left = remainingCount();
-  els.remainingCount.textContent = `${left} LEFT`;
+  const total = state.scene.diffs.length, lit = state.found.size;
+  els.remainingCount.textContent = `${lit}/${total} LANTERNS LIT`;
   els.lanternDots.innerHTML = state.scene.diffs
     .map((d) => `<span class="dot${state.found.has(d.id) ? ' lit' : ''}"></span>`)
     .join('');
-  els.foundCount.textContent = `${state.found.size} OF ${state.scene.diffs.length} FOUND`;
+  els.foundCount.textContent = `${lit}/${total} LIT`;
   els.progressDots.innerHTML = state.scene.diffs
     .map((d) => `<span class="pdot${state.found.has(d.id) ? ' lit' : ''}"></span>`)
     .join('');
@@ -256,7 +251,7 @@ function renderHud() {
   els.timerLab.textContent = `TIME · PAR ${fmtTime(state.scene.par)}`;
   els.timerVal.textContent = fmtTime(state.elapsed);
   els.timerVal.classList.toggle('over', state.elapsed > state.scene.par);
-  els.comboVal.textContent = state.combo >= 2 ? `✦ ×${state.combo}` : '—';
+  els.comboVal.textContent = state.combo >= 2 ? `STREAK x${state.combo}` : '—';
   els.comboVal.classList.toggle('hot', state.combo >= 3);
   els.hintLanterns.innerHTML = Array.from({ length: HINTS_PER_SCENE }, (_, i) =>
     `<span class="hlantern${i < state.hintsLeft ? '' : ' spent'}"></span>`).join('');
@@ -264,24 +259,30 @@ function renderHud() {
   els.muteBtn.textContent = muted ? '♪ Muted' : '♪ Sound';
 }
 
-// ------------------------------------------------------------- title cards
+// title cards
 function renderCards() {
   els.sceneCards.innerHTML = '';
   SCENES.forEach((scene, index) => {
     const best = readBest(scene.id);
     const card = document.createElement('div');
     card.className = 'card';
-    const bestLine = best
-      ? `Best <b>${best.score}</b> · ${'★'.repeat(best.stars || 0)}${'☆'.repeat(3 - (best.stars || 0))} · ${fmtTime(best.time || 0)}`
-      : 'Not played yet — be the first to light it.';
+    const stars = best
+      ? `${'★'.repeat(best.stars || 0)}${'☆'.repeat(3 - (best.stars || 0))}`
+      : '<span class="dim">☆☆☆</span>';
     card.innerHTML = `
-      <div class="num">SCENE ${index + 1} OF ${SCENES.length}</div>
+      <div class="num">SCENE ${index + 1}</div>
       <h2>${scene.name}</h2>
-      <div class="tag">${scene.tag || ''}</div>
-      <div class="meta"><b>${scene.diffs.length} differences</b> · par <b>${fmtTime(scene.par)}</b> · 3 hint lanterns</div>
-      <div class="best">${bestLine}</div>
-      <button class="btn gold play" type="button">▶ Play</button>`;
-    card.querySelector('.play').addEventListener('click', (e) => {
+      <div class="meta">PAR ${fmtTime(scene.par)}</div>
+      <div class="best">${stars}</div>
+      <button class="btn gold play" type="button" aria-label="Play ${scene.name}">▶</button>`;
+    const play = card.querySelector('.play');
+    card.addEventListener('click', () => {
+      play.blur();
+      sfx.click();
+      startScene(index);
+    });
+    play.addEventListener('click', (e) => {
+      e.stopPropagation();
       e.currentTarget.blur();
       sfx.click();
       startScene(index);
@@ -290,7 +291,7 @@ function renderCards() {
   });
 }
 
-// ------------------------------------------------------------- flow control
+// flow control
 function showTitle() {
   state.mode = 'title';
   els.gameScreen.hidden = true;
@@ -328,7 +329,7 @@ function startScene(index) {
   els.pauseOverlay.hidden = true;
   els.winOverlay.hidden = true;
   els.sceneName.innerHTML = `${state.scene.name}<span class="tag">${state.scene.tag || ''}</span>`;
-  setMessage(`<span class="goldTxt">${state.scene.diffs.length} differences</span> hide in ${state.scene.name}. Click either picture!`);
+  setMessage(`<span class="goldTxt">The moon fox hid ${state.scene.diffs.length} sparks!</span> Click either picture to relight them.`);
   syncLogicState();
   renderHud();
 }
@@ -361,7 +362,7 @@ function enterWin() {
   }
 
   const isLast = state.sceneIndex >= SCENES.length - 1;
-  els.winTitle.textContent = isLast ? 'The Whole Fair Is Lit!' : 'Scene Complete!';
+  els.winTitle.textContent = 'ALL 7 LANTERNS RELIT!';
   els.winStars.innerHTML = [1, 2, 3]
     .map((i) => (i <= state.stars ? '★' : '<span class="dim">★</span>')).join('');
   els.winTime.textContent = `${fmtTime(seconds)} / par ${fmtTime(state.scene.par)}`;
@@ -374,12 +375,12 @@ function enterWin() {
     : `Best: ${previousBest.score} · ${'★'.repeat(previousBest.stars || 0)}`;
   els.nextBtn.hidden = isLast;
   els.winOverlay.hidden = false;
-  setMessage('<span class="good">Every difference found.</span> The lanterns approve.');
+  setMessage('<span class="good">Seven sparks restored.</span> The fox slips away with the moon.');
   renderHud();
   sfx.win();
 }
 
-// ---------------------------------------------------------------- gameplay
+// gameplay
 function pickDiff(x, y) {
   // Prefer the logic module's verdict when it names a plausible target;
   // otherwise fall back to the hit circles carried by each diff.
@@ -432,8 +433,8 @@ function registerFind(diff) {
   }
   const praise = PRAISE[state.praiseIndex % PRAISE.length];
   state.praiseIndex += 1;
-  const comboNote = state.combo >= 2 ? ` Combo ×${state.combo}!` : '';
-  setMessage(`<span class="good">${praise}</span> +${gained}${comboNote} — <span class="goldTxt">${left} left</span>.`);
+  const comboNote = state.combo >= 2 ? ` · STREAK x${state.combo}` : '';
+  setMessage(`<span class="good">${praise}</span> +${gained}${comboNote} · <span class="goldTxt">${state.scene.diffs.length - left}/${state.scene.diffs.length} lit</span>.`);
   renderHud();
 }
 
@@ -450,7 +451,7 @@ function registerMistake(side, x, y) {
   wrap.classList.remove('shake');
   void wrap.offsetWidth; // restart the shake animation
   wrap.classList.add('shake');
-  setMessage('<span class="bad">Not there.</span> −25 points, combo lost. Look again…');
+  setMessage('<span class="goldTxt">STREAK broken · -25</span> — the moon fox slips through the lantern light. <span class="good">Keep relighting!</span>');
   renderHud();
 }
 
@@ -512,7 +513,7 @@ function toggleMute() {
   if (!muted) sfx.click();
 }
 
-// ------------------------------------------------------------------ input
+// input
 els.panels.forEach((canvas, side) => {
   const toPanel = (event) => {
     const rect = canvas.getBoundingClientRect();
@@ -540,6 +541,11 @@ function bindButton(el, action) {
     action();
   });
 }
+bindButton(els.playBtn, () => {
+  sfx.click();
+  const nextScene = SCENES.findIndex(scene => !readBest(scene.id));
+  startScene(nextScene === -1 ? 0 : nextScene);
+});
 bindButton(els.hintBtn, useHint);
 bindButton(els.pauseBtn, () => { sfx.click(); pauseGame(); });
 bindButton(els.restartBtn, () => { sfx.click(); startScene(state.sceneIndex); });
@@ -618,7 +624,7 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
-// ---------------------------------------------------------------- drawing
+// drawing
 function easeOutBack(u) {
   const c = 1.70158;
   const v = u - 1;
@@ -635,31 +641,30 @@ function drawFoundMarker(ctx, diff, now) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(x, y, ringR, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(245,196,81,0.13)';
+  ctx.fillStyle = 'rgba(36,230,255,0.14)';
   ctx.fill();
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = '#0B0718';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, ringR, 0, Math.PI * 2);
   ctx.lineWidth = 8;
-  ctx.strokeStyle = '#f5c451';
-  ctx.shadowColor = 'rgba(245,196,81,0.9)';
+  ctx.strokeStyle = '#24E6FF';
+  ctx.shadowColor = 'rgba(36,230,255,0.9)';
   ctx.shadowBlur = 16;
   ctx.stroke();
   ctx.shadowBlur = 0;
-  ctx.beginPath();
-  ctx.arc(x, y, ringR - 7, 0, Math.PI * 2);
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = 'rgba(255,243,214,0.95)';
-  ctx.stroke();
-  // check badge on the ring, upper right
   const bx = x + ringR * Math.SQRT1_2;
   const by = y - ringR * Math.SQRT1_2;
   ctx.beginPath();
-  ctx.arc(bx, by, 17, 0, Math.PI * 2);
-  ctx.fillStyle = '#f5c451';
+  ctx.arc(bx, by, 19, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
   ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = '#7a4d00';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#0B0718';
   ctx.stroke();
-  ctx.fillStyle = '#3a2403';
-  ctx.font = '900 24px "Segoe UI", system-ui, sans-serif';
+  ctx.fillStyle = '#0B0718';
+  ctx.font = '900 26px "Segoe UI", system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('✓', bx, by + 1);
@@ -763,12 +768,12 @@ function drawGamePanels(t, now) {
 }
 function drawTitleArt(t) {
   titleCtx.setTransform(1, 0, 0, 1, 0, 0);
-  titleCtx.clearRect(0, 0, PANEL_W, PANEL_H);
-  drawPanel(titleCtx, SCENES[0], 0, t);
+  titleCtx.clearRect(0, 0, 1280, 800);
+  drawBackdrop(titleCtx, 1280, 800, t);
   titleCtx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-// -------------------------------------------------------------- shot modes
+// shot modes
 function presetFound(count) {
   state.scene.diffs.slice(0, count).forEach((diff, i) => {
     state.found.add(diff.id);
@@ -789,16 +794,16 @@ function applyShotMode() {
     startScene(0);
     presetFound(3);
     state.elapsed = 47.2;
-    setMessage('<span class="good">Well spotted!</span> +140 Combo ×3! — <span class="goldTxt">4 left</span>.');
+    setMessage('<span class="good">Fox foiled!</span> +140 · STREAK x3 · <span class="goldTxt">3/7 lit</span>.');
   } else if (shotMode === 'late') {
-    startScene(Math.min(5, SCENES.length - 1)); // Moon Gate Court, the finale
-    presetFound(2);
-    state.score -= 25; // one earlier mistake, for a believable HUD
+    startScene(5);
+    presetFound(6);
+    state.score -= 25; // 900 preset points, less one 25-point mistake penalty.
     state.mistakes = 1;
     state.hintsLeft = 2;
     state.hintsUsed = 1;
-    state.elapsed = 98.4;
-    setMessage('<span class="good">Found it!</span> +120 Combo ×2! — <span class="goldTxt">5 left</span>.');
+    state.elapsed = 150;
+    setMessage('<span class="goldTxt">+200 · 6/7 lit</span> · <span class="good">STREAK x6</span><br>One difference left — relight the last lantern!');
   } else if (shotMode === 'win') {
     startScene(Math.min(1, SCENES.length - 1)); // River of Lights settlement
     presetFound(state.scene.diffs.length);
@@ -814,7 +819,7 @@ function applyShotMode() {
   renderHud();
 }
 
-// -------------------------------------------------------------------- loop
+// loop
 let lastFrame = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
@@ -832,7 +837,7 @@ function frame(now) {
   else drawGamePanels(t, now);
 }
 
-// -------------------------------------------------------------------- boot
+// boot
 fitToWindow();
 if (shotMode) applyShotMode();
 else showTitle();
